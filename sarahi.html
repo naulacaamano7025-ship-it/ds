@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MelodAI - Tu Chatbot de Recomendación Musical</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos Lucide (para botones y UI) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts para tipografía premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+        }
+        .glassmorphism {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .music-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header Principal -->
+    <header class="glassmorphism sticky top-0 z-50 px-6 py-4 flex items-center justify-between border-b border-white/5">
+        <div class="flex items-center gap-3">
+            <div class="p-2.5 music-gradient rounded-xl shadow-lg shadow-purple-500/20">
+                <i data-lucide="music-4" class="w-6 h-6 text-white animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">Melod<span class="text-purple-400">AI</span></h1>
+                <p class="text-xs text-slate-400">Tu sumiller musical inteligente</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs bg-purple-500/10 text-purple-300 px-3 py-1.5 rounded-full border border-purple-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Modo Melómano Activo
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
+        
+        <!-- Panel Izquierdo: Filtros rápidos y Reproductor de Muestra -->
+        <section class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Tarjeta de Filtros Rápidos -->
+            <div class="glassmorphism p-5 rounded-2xl flex flex-col gap-4">
+                <div class="flex items-center gap-2 text-amber-400">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <h2 class="font-semibold text-sm tracking-wider uppercase">Inspiraciones Rápidas</h2>
+                </div>
+                <p class="text-xs text-slate-400">Haz clic en cualquier categoría para que el bot empiece a recomendarte al instante:</p>
+                
+                <div class="flex flex-wrap gap-2 pt-2">
+                    <button onclick="sendQuickPrompt('Recomiéndame canciones para concentrarme y estudiar')" class="flex items-center gap-1.5 bg-white/5 hover:bg-purple-600/20 hover:border-purple-500/30 border border-white/5 px-3 py-2 rounded-xl text-xs transition duration-200">
+                        📚 Estudiar / Foco
+                    </button>
+                    <button onclick="sendQuickPrompt('Quiero música con mucha energía para entrenar en el gym')" class="flex items-center gap-1.5 bg-white/5 hover:bg-purple-600/20 hover:border-purple-500/30 border border-white/5 px-3 py-2 rounded-xl text-xs transition duration-200">
+                        ⚡ Gym / Energía
+                    </button>
+                    <button onclick="sendQuickPrompt('Necesito algo melancólico o triste para una tarde lluviosa')" class="flex items-center gap-1.5 bg-white/5 hover:bg-purple-600/20 hover:border-purple-500/30 border border-white/5 px-3 py-2 rounded-xl text-xs transition duration-200">
+                        🌧️ Lluvia / Melancolía
+                    </button>
+                    <button onclick="sendQuickPrompt('Recomiéndame joyas ocultas del rock alternativo de los 90')" class="flex items-center gap-1.5 bg-white/5 hover:bg-purple-600/20 hover:border-purple-500/30 border border-white/5 px-3 py-2 rounded-xl text-xs transition duration-200">
+                        🎸 Rock Alternativo 90s
+                    </button>
+                    <button onclick="sendQuickPrompt('Música chill out o lofi relajante para desconectar del trabajo')" class="flex items-center gap-1.5 bg-white/5 hover:bg-purple-600/20 hover:border-purple-500/30 border border-white/5 px-3 py-2 rounded-xl text-xs transition duration-200">
+                        ☕ Lofi / Relajación
+                    </button>
+                    <button onclick="sendQuickPrompt('Temas para poner en el auto durante un viaje de carretera')" class="flex items-center gap-1.5 bg-white/5 hover:bg-purple-600/20 hover:border-purple-500/30 border border-white/5 px-3 py-2 rounded-xl text-xs transition duration-200">
+                        🚗 Viaje de Carretera
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reproductor de Muestra Simulado -->
+            <div id="player-card" class="glassmorphism p-5 rounded-2xl flex flex-col gap-4 relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gradient-to-t from-purple-950/20 to-transparent pointer-events-none"></div>
+                
+                <div class="flex items-center justify-between text-xs text-slate-400 relative z-10">
+                    <span class="uppercase tracking-wider font-semibold text-purple-400">Escuchando demo</span>
+                    <span class="flex h-2 w-2 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-4 relative z-10 py-2">
+                    <div id="player-cover" class="w-16 h-16 rounded-xl music-gradient flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-purple-500/10 shrink-0">
+                        <i data-lucide="music" class="w-8 h-8"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h3 id="player-title" class="font-bold text-sm truncate text-slate-100">Selecciona una recomendación</h3>
+                        <p id="player-artist" class="text-xs text-slate-400 truncate">Elige o pide música abajo</p>
+                        <p id="player-genre" class="text-[10px] text-purple-400 mt-1 font-semibold bg-purple-500/10 px-2 py-0.5 rounded-full inline-block">Listo</p>
+                    </div>
+                </div>
+
+                <!-- Barra de reproducción ficticia -->
+                <div class="space-y-1 relative z-10">
+                    <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+                        <div id="player-progress" class="bg-gradient-to-r from-purple-500 to-pink-500 h-full w-1/3 transition-all duration-300"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span id="player-current-time">0:45</span>
+                        <span id="player-total-time">3:20</span>
+                    </div>
+                </div>
+
+                <!-- Controles ficticios -->
+                <div class="flex justify-center items-center gap-4 relative z-10 pt-1">
+                    <button onclick="prevTrack()" class="p-2 text-slate-400 hover:text-white transition"><i data-lucide="skip-back" class="w-4 h-4"></i></button>
+                    <button onclick="togglePlay()" id="play-button" class="p-3 bg-white text-slate-950 rounded-full hover:scale-105 transition shadow-lg shadow-white/10">
+                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="p-2 text-slate-400 hover:text-white transition"><i data-lucide="skip-forward" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+
+            <!-- Caja de Historial Favorito -->
+            <div class="glassmorphism p-5 rounded-2xl flex-1 flex flex-col gap-3 min-h-[180px]">
+                <div class="flex items-center justify-between text-rose-400">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+                        <h2 class="font-semibold text-sm tracking-wider uppercase">Mis Favoritos de Sesión</h2>
+                    </div>
+                    <span id="fav-count" class="text-xs bg-rose-500/10 text-rose-300 px-2 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="favorites-list" class="flex-1 overflow-y-auto space-y-2 max-h-[180px] text-xs text-slate-400 flex flex-col justify-center items-center">
+                    <p class="text-center italic py-4">No has guardado favoritos aún. ¡Haz clic en el corazón de cualquier recomendación en el chat!</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Panel Derecho: Caja de Chat Principal -->
+        <section class="lg:col-span-8 flex flex-col glassmorphism rounded-2xl overflow-hidden h-[650px] md:h-[700px]">
+            
+            <!-- Barra superior del chat -->
+            <div class="px-6 py-4 bg-white/5 border-b border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-bold text-white shadow-lg">
+                            M
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-[#111827] rounded-full"></span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">MelodAI Assistant</h3>
+                        <p class="text-xs text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Conectado y listo para recomendar
+                        </p>
+                    </div>
+                </div>
+                <button onclick="clearChat()" class="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1.5 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/5 transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    Limpiar chat
+                </button>
+            </div>
+
+            <!-- Mensajes del Chat -->
+            <div id="chat-messages" class="flex-1 p-6 overflow-y-auto space-y-4">
+                <!-- Mensaje de bienvenida -->
+                <div class="flex gap-3 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center font-bold text-xs shrink-0 text-white">
+                        M
+                    </div>
+                    <div class="bg-white/5 border border-white/5 p-4 rounded-2xl rounded-tl-none">
+                        <p class="text-sm leading-relaxed">
+                            ¡Hola! Soy <strong>MelodAI</strong>, tu asistente de Inteligencia Artificial enfocado exclusivamente en la música. 🎧✨
+                        </p>
+                        <p class="text-sm leading-relaxed mt-2">
+                            Pídeme lo que quieras: canciones según tu estado de ánimo, playlists ideales para una ocasión, géneros exóticos o bandas similares a tus favoritas.
+                        </p>
+                        <p class="text-sm leading-relaxed mt-2">
+                            ¿Qué te gustaría escuchar hoy? Cuéntame tu vibra actual. 🎵
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicador de escritura -->
+            <div id="typing-indicator" class="hidden px-6 py-2 flex items-center gap-2 text-xs text-slate-400 bg-white/2">
+                <span class="flex h-1.5 w-1.5 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-purple-500"></span>
+                </span>
+                <span>MelodAI está seleccionando las pistas perfectas...</span>
+            </div>
+
+            <!-- Formulario de Entrada -->
+            <form id="chat-form" onsubmit="handleSendMessage(event)" class="p-4 bg-white/5 border-t border-white/5 flex gap-2 items-center">
+                <input 
+                    type="text" 
+                    id="chat-input" 
+                    placeholder="Escribe tu vibra, artista o género (ej: rock melódico para relajarse)..." 
+                    class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3.5 text-sm focus:outline-none focus:border-purple-500 transition placeholder-slate-500 text-white"
+                    required
+                    autocomplete="off"
+                />
+                <button 
+                    type="submit" 
+                    class="music-gradient text-white px-5 py-3.5 rounded-xl font-semibold text-sm hover:opacity-90 active:scale-95 transition flex items-center gap-2 shadow-lg shadow-purple-500/20 shrink-0"
+                >
+                    <span>Pedir música</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-white/5 bg-slate-950/40">
+        <p>&copy; 2026 MelodAI. Powered by Musicology AI. Exclusivo para recomendaciones musicales.</p>
+    </footer>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // Base de Datos Ficticia y Extensa de Música para recomendaciones precisas
+        const musicDatabase = {
+            energetico: [
+                { song: "Blinding Lights", artist: "The Weeknd", genre: "Synthwave / Pop", year: 2020, vibes: "energía, noche, velocidad", desc: "El sintetizador de esta canción te dará un shot de dopamina instantáneo." },
+                { song: "Till I Collapse", artist: "Eminem", genre: "Hip Hop", year: 2002, vibes: "gym, entrenamiento, superación", desc: "La batería constante y el rap agresivo de Eminem te empujarán a dar tu 110%." },
+                { song: "Don't Stop Me Now", artist: "Queen", genre: "Classic Rock", year: 1978, vibes: "felicidad, fiesta, energía", desc: "Un himno histórico diseñado científicamente para hacer sentir bien a cualquiera." },
+                { song: "Harder, Better, Faster, Stronger", artist: "Daft Punk", genre: "French House", year: 2001, vibes: "electrónica, robótico, ritmo", desc: "El loop icónico de voces robóticas perfecto para mantener el paso constante en tus entrenamientos." },
+                { song: "Physical", artist: "Dua Lipa", genre: "Dance Pop", year: 2020, vibes: "baile, cardio, pop", desc: "Un ritmo acelerado inspirado en el synth-pop de los 80s idóneo para saltar." }
+            ],
+            estudio: [
+                { song: "Resonance", artist: "Home", genre: "Chillwave / Synth", year: 2014, vibes: "estudiar, programar, relax", desc: "Una atmósfera nostálgica y sintetizadores suaves ideales para concentrar el cerebro." },
+                { song: "Intro", artist: "The xx", genre: "Indie Pop Instrumental", year: 2009, vibes: "enfoque, minimalista, fondo", desc: "Un riff de guitarra minimalista y un tempo pausado que te mantendrán enfocado sin distraerte." },
+                { song: "Strasbourg / St. Denis", artist: "Roy Hargrove", genre: "Jazz", year: 2008, vibes: "café, lectura, trompeta", desc: "Jazz alegre pero sofisticado, perfecto para leer un libro en una tarde de café." },
+                { song: "Spiegel im Spiegel", artist: "Arvo Pärt", genre: "Clásica / Minimalista", year: 1978, vibes: "paz, calma absoluta, mente limpia", desc: "Pianissimo y violín entrelazados en un vaivén infinito. Excelente para el estrés de exámenes." },
+                { song: "Snowfall", artist: "Øneheart & reidenshi", genre: "Ambient / Lofi", year: 2022, vibes: "noche, concentración, lluvia", desc: "Una de las piezas de ambient más famosas del mundo. Una neblina musical pacífica." }
+            ],
+            triste: [
+                { song: "All I Want", artist: "Kodaline", genre: "Indie Rock", year: 2013, vibes: "ruptura, desamor, llanto", desc: "Un crescendo emocional desgarrador con letras dedicadas a extrañar a alguien." },
+                { song: "Someone Like You", artist: "Adele", genre: "Soul / Pop", year: 2011, vibes: "melancolía, piano, despedida", desc: "La voz cruda de Adele acompañada de un piano solemne que extrae lágrimas del alma." },
+                { song: "Snuff", artist: "Slipknot", genre: "Acoustic Rock", year: 2008, vibes: "dolor, acústico, vacío", desc: "Una balada acústica inesperadamente dulce y rota por parte de una banda de metal pesado." },
+                { song: "No Surprises", artist: "Radiohead", genre: "Art Rock", year: 1997, vibes: "apatía, melancolía, cansancio", desc: "Una melodía de caja de música preciosa que oculta una profunda desazón existencial." },
+                { song: "Fix You", artist: "Coldplay", genre: "Alternative Rock", year: 2005, vibes: "esperanza, tristeza, consuelo", desc: "Comienza con una melancólica melodía de órgano y estalla en un coro triunfal de apoyo." }
+            ],
+            chill: [
+                { song: "So Good At Being Trouble", artist: "Unknown Mortal Orchestra", genre: "Neo Psychedelia / R&B", year: 2013, vibes: "chill, atardecer, groove", desc: "Una línea de bajo perezosa y una vibra lo-fi perfecta para un domingo por la tarde." },
+                { song: "Teardrop", artist: "Massive Attack", genre: "Trip Hop", year: 1998, vibes: "hipnótico, noche, relax", desc: "El latido de un tambor que imita un corazón y una voz angelical que te sumergen en un trance placentero." },
+                { song: "Sunset Lover", artist: "Petit Biscuit", genre: "Chill Electronic", year: 2015, vibes: "playa, atardecer, viaje", desc: "Música electrónica veraniega, fresca e instrumental que huele a brisa de mar." },
+                { song: "Space Song", artist: "Beach House", genre: "Dream Pop", year: 2015, vibes: "soñar despierto, flotar", desc: "Guitarras flotantes y sintetizadores cósmicos que te harán sentir que flotas en el espacio." },
+                { song: "Redbone", artist: "Childish Gambino", genre: "Funk / Soul", year: 2016, vibes: "groove, sensual, relax", desc: "Un funk psicodélico ultra suave con un falsete que te transporta a los 70s." }
+            ],
+            viaje: [
+                { song: "Go Your Own Way", artist: "Fleetwood Mac", genre: "Classic Rock", year: 1977, vibes: "carretera, viento, libertad", desc: "El ritmo y las guitarras acústicas rápidas te obligarán a bajar la ventanilla del coche." },
+                { song: "Midnight City", artist: "M83", genre: "Indie Pop", year: 2011, vibes: "carretera de noche, luces de neón", desc: "El sintetizador de saxofón final es ideal para conducir bajo las farolas de una autopista nocturna." },
+                { song: "A-Punk", artist: "Vampire Weekend", genre: "Indie Rock", year: 2008, vibes: "viaje alegre, diversión, amigos", desc: "Un ritmo súper saltarín y guitarras tropicales para cantar en coro con las ventanas abajo." },
+                { song: "Fast Car", artist: "Tracy Chapman", genre: "Folk Rock", year: 1988, vibes: "viaje reflexivo, atardecer", desc: "La hermosa historia de escape y su guitarra acústica crean la atmósfera de viaje perfecta." },
+                { song: "Dreams", artist: "Fleetwood Mac", genre: "Soft Rock", year: 1977, vibes: "vuelo, autopista, atardecer", desc: "Un ritmo de batería suave y una voz hipnótica para devorar kilómetros de carretera con tranquilidad." }
+            ],
+            generosCuriosos: [
+                { song: "Glowed Up", artist: "Kaytranada ft. Anderson .Paak", genre: "Alternative R&B / Future Beats", year: 2016, vibes: "baile experimental, groove urbano", desc: "Una mezcla única de hip hop moderno con electrónica de club vanguardista." },
+                { song: "Chan Chan", artist: "Buena Vista Social Club", genre: "Son Cubano", year: 1997, vibes: "retro, sabor, son", desc: "La quintaesencia del sabor cubano acústico, trompetas melancólicas y percusión de madera pura." },
+                { song: "Bibo No Aozora", artist: "Ryuichi Sakamoto", genre: "Art Pop / Ambient", year: 1995, vibes: "elegancia japonesa, cuerdas", desc: "Una pieza de una belleza inmensa que mezcla violonchelo, piano y percusiones sutiles japonesas." },
+                { song: "Desert Rose", artist: "Sting ft. Cheb Mami", genre: "Worldbeat / Raï", year: 1999, vibes: "místico, desierto, fusión", desc: "Una espectacular combinación de música de medio oriente con pop occidental." }
+            ]
+        };
+
+        // Estado Global de la App
+        let favorites = [];
+        let currentPlaylist = [];
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let progressInterval = null;
+
+        // Inicializar Iconos Lucide
+        window.onload = function() {
+            lucide.createIcons();
+            loadRandomWelcomeSuggestion();
+        };
+
+        // Carga un estado inicial ficticio para el reproductor
+        function loadRandomWelcomeSuggestion() {
+            const allSongs = [...musicDatabase.estudio, ...musicDatabase.chill, ...musicDatabase.energetico];
+            const randomSong = allSongs[Math.floor(Math.random() * allSongs.length)];
+            updatePlayerUI(randomSong);
+        }
+
+        // Simula la interacción del chatbot inteligente
+        function handleSendMessage(event) {
+            event.preventDefault();
+            const inputElement = document.getElementById('chat-input');
+            const messageText = inputElement.value.trim();
+            if (!messageText) return;
+
+            // 1. Renderizar mensaje de usuario
+            appendMessage(messageText, 'user');
+            inputElement.value = '';
+
+            // 2. Mostrar indicador de escritura del bot
+            const indicator = document.getElementById('typing-indicator');
+            indicator.classList.remove('hidden');
+            scrollToBottom();
+
+            // 3. Simular procesamiento inteligente (1.5 seg de delay)
+            setTimeout(() => {
+                indicator.classList.add('hidden');
+                const response = generateAIResponse(messageText);
+                appendMessage(response.html, 'bot');
+                
+                // Si la respuesta incluye canciones a reproducir, cargarlas en la playlist del reproductor
+                if (response.songs && response.songs.length > 0) {
+                    currentPlaylist = response.songs;
+                    currentTrackIndex = 0;
+                    updatePlayerUI(currentPlaylist[currentTrackIndex]);
+                    startFakePlayback();
+                }
+                
+                scrollToBottom();
+                lucide.createIcons(); // Recargar iconos del nuevo mensaje
+            }, 1500);
+        }
+
+        // Enviar prompts desde los botones rápidos
+        function sendQuickPrompt(promptText) {
+            document.getElementById('chat-input').value = promptText;
+            document.getElementById('chat-form').dispatchEvent(new Event('submit'));
+        }
+
+        // Añadir mensaje a la burbuja de chat
+        function appendMessage(content, sender) {
+            const container = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex gap-3 ${sender === 'user' ? 'justify-end' : ''} max-w-[85%] ${sender === 'user' ? 'ml-auto' : ''}`;
+
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="bg-purple-600 text-white p-4 rounded-2xl rounded-tr-none text-sm leading-relaxed shadow-md">
+                        <p>${content}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center font-bold text-xs shrink-0 text-white">
+                        M
+                    </div>
+                    <div class="bg-white/5 border border-white/5 p-4 rounded-2xl rounded-tl-none text-sm leading-relaxed w-full">
+                        ${content}
+                    </div>
+                `;
+            }
+
+            container.appendChild(messageDiv);
+        }
+
+        // Inteligencia de Selección del Chatbot (Simulador Inteligente con NLP Básico)
+        function generateAIResponse(userQuery) {
+            const query = userQuery.toLowerCase();
+            let selectedCategory = '';
+            let replyText = '';
+            let matchedSongs = [];
+
+            // Detectores de intención
+            if (query.includes('estudiar') || query.includes('concentrar') || query.includes('foco') || query.includes('estudio') || query.includes('leer') || query.includes('programar')) {
+                selectedCategory = 'estudio';
+                replyText = "He seleccionado estas joyas acústicas y ambientales diseñadas para mejorar tu enfoque cognitivo. Te ayudarán a bloquear el ruido exterior:";
+            } else if (query.includes('entrenar') || query.includes('gym') || query.includes('gimnasio') || query.includes('correr') || query.includes('energía') || query.includes('fuerza') || query.includes('ejercicio')) {
+                selectedCategory = 'energetico';
+                replyText = "¡Es hora de sudar! Aquí tienes un combo rítmico que aumentará tus pulsaciones por minuto (BPM). Estas canciones están cargadas de poder puro:";
+            } else if (query.includes('triste') || query.includes('lluvia') || query.includes('lluviosa') || query.includes('melancolía') || query.includes('llorar') || query.includes('desamor') || query.includes('roto')) {
+                selectedCategory = 'triste';
+                replyText = "Hay belleza en la melancolía. Aquí tienes canciones terapéuticas para acompañarte en una tarde reflexiva o lluviosa:";
+            } else if (query.includes('viajar') || query.includes('viaje') || query.includes('carretera') || query.includes('auto') || query.includes('conducir') || query.includes('roadtrip')) {
+                selectedCategory = 'viaje';
+                replyText = "¡Excelente idea de viaje! He preparado una playlist para conducir con el viento de frente y cantar a todo pulmón en la carretera:";
+            } else if (query.includes('relajarse') || query.includes('chill') || query.includes('lofi') || query.includes('lo-fi') || query.includes('domingo') || query.includes('calma') || query.includes('desconectar') || query.includes('relajar')) {
+                selectedCategory = 'chill';
+                replyText = "Baja las revoluciones. Aquí tienes una selección ultra relajante, perfecta para recostarse, respirar hondo y desconectar:";
+            } else {
+                // Si no entra en ninguna, mezcla generos curiosos o hace una por defecto
+                selectedCategory = 'generosCuriosos';
+                replyText = "Basado en tu petición, he escaneado mi base de datos musical para entregarte una selección de tracks únicos con vibras sumamente especiales:";
+            }
+
+            matchedSongs = musicDatabase[selectedCategory];
+
+            // Generar el HTML de las canciones recomendadas
+            let songsHtml = '';
+            matchedSongs.forEach((song, idx) => {
+                // Generar un ID único ficticio para la canción
+                const songId = `${selectedCategory}-${idx}`;
+                songsHtml += `
+                    <div class="bg-white/5 border border-white/10 hover:border-purple-500/40 p-3.5 rounded-xl flex items-center justify-between gap-3 transition group mt-3">
+                        <div class="flex items-center gap-3 overflow-hidden">
+                            <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center font-bold text-white text-xs shrink-0">
+                                🎶
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-100 truncate">${song.song}</h4>
+                                <p class="text-xs text-slate-400 truncate">${song.artist} • <span class="text-purple-400 font-medium">${song.genre}</span> (${song.year})</p>
+                                <p class="text-[11px] text-slate-400 italic mt-1 line-clamp-1">"${song.desc}"</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <!-- Botón Reproducir esta canción -->
+                            <button onclick="playTargetSong('${song.song}', '${song.artist}', '${song.genre}')" title="Escuchar muestra" class="p-2 bg-purple-500/20 text-purple-300 hover:bg-purple-600 hover:text-white rounded-lg transition">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <!-- Botón Favorito -->
+                            <button onclick="toggleFavorite(this, '${song.song}', '${song.artist}')" title="Añadir a favoritos" class="p-2 bg-white/5 text-slate-400 hover:text-rose-400 rounded-lg transition">
+                                <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Ensamblar respuesta final del chatbot
+            const finalHtml = `
+                <div>
+                    <p class="text-sm font-semibold text-purple-300">🎵 MelodAI Recomienda:</p>
+                    <p class="text-sm text-slate-300 mt-1">${replyText}</p>
+                    <div class="space-y-1 mt-2">
+                        ${songsHtml}
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-3 flex items-center gap-1">
+                        <i data-lucide="info" class="w-3 h-3"></i> 
+                        Haz clic en el botón <i data-lucide="play" class="w-3 h-3 inline"></i> para cargar la canción en tu reproductor.
+                    </p>
+                </div>
+            `;
+
+            return {
+                html: finalHtml,
+                songs: matchedSongs
+            };
+        }
+
+        // Limpiar el chat de la pantalla
+        function clearChat() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="flex gap-3 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center font-bold text-xs shrink-0 text-white">
+                        M
+                    </div>
+                    <div class="bg-white/5 border border-white/5 p-4 rounded-2xl rounded-tl-none text-sm">
+                        <p class="leading-relaxed">¡Historial borrado! Cuéntame qué tipo de música buscas o cuál es tu humor actual para empezar de nuevo. 🎧</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Auto-scroll del chat al final
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.scrollTo({
+                top: chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        // Lógica de favoritos
+        function toggleFavorite(button, song, artist) {
+            const heartIcon = button.querySelector('[data-lucide="heart"]');
+            const songIndex = favorites.findIndex(f => f.song === song && f.artist === artist);
+
+            if (songIndex > -1) {
+                // Eliminar de favoritos
+                favorites.splice(songIndex, 1);
+                button.classList.remove('text-rose-500', 'bg-rose-500/10');
+                button.classList.add('text-slate-400', 'bg-white/5');
+                if(heartIcon) heartIcon.classList.remove('fill-current');
+            } else {
+                // Añadir a favoritos
+                favorites.push({ song, artist });
+                button.classList.add('text-rose-500', 'bg-rose-500/10');
+                button.classList.remove('text-slate-400', 'bg-white/5');
+                if(heartIcon) heartIcon.classList.add('fill-current');
+                
+                // Mostrar notificación visual temporal interna
+                showFloatingToast(`Añadido a favoritos: ${song}`);
+            }
+
+            updateFavoritesUI();
+        }
+
+        // Actualizar UI de favoritos
+        function updateFavoritesUI() {
+            const favCount = document.getElementById('fav-count');
+            const favoritesList = document.getElementById('favorites-list');
+            favCount.innerText = favorites.length;
+
+            if (favorites.length === 0) {
+                favoritesList.innerHTML = `<p class="text-center italic py-4">No has guardado favoritos aún. ¡Haz clic en el corazón de cualquier recomendación en el chat!</p>`;
+                favoritesList.classList.add('justify-center', 'items-center');
+                return;
+            }
+
+            favoritesList.classList.remove('justify-center', 'items-center');
+            favoritesList.innerHTML = favorites.map((fav, index) => `
+                <div class="flex items-center justify-between bg-white/5 border border-white/5 p-2 rounded-lg text-xs hover:border-purple-500/20 transition">
+                    <div class="truncate pr-2">
+                        <span class="font-semibold text-slate-200 block truncate">${fav.song}</span>
+                        <span class="text-slate-500 block truncate">${fav.artist}</span>
+                    </div>
+                    <button onclick="removeFromFavorites(${index})" class="text-rose-400 hover:text-rose-300 p-1 shrink-0">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // Eliminar desde el panel de favoritos
+        function removeFromFavorites(index) {
+            favorites.splice(index, 1);
+            updateFavoritesUI();
+            
+            // Buscar si hay algún botón en el chat activo con esta canción para desmarcarlo
+            // (La UI del chat se autodesmarca al re-renderizar o simplemente se maneja la consistencia interna)
+        }
+
+        // Reproducir una canción específica elegida del chat
+        function playTargetSong(song, artist, genre) {
+            const track = { song, artist, genre };
+            updatePlayerUI(track);
+            startFakePlayback();
+        }
+
+        // Lógica de simulación del reproductor
+        function updatePlayerUI(track) {
+            document.getElementById('player-title').innerText = track.song || "Sin título";
+            document.getElementById('player-artist').innerText = track.artist || "Artista desconocido";
+            document.getElementById('player-genre').innerText = track.genre || "Desconocido";
+
+            // Crear una carátula aleatoria/única basada en las iniciales de la canción
+            const playerCover = document.getElementById('player-cover');
+            const initials = (track.song ? track.song.substring(0, 2) : "AI").toUpperCase();
+            playerCover.innerText = initials;
+            
+            // Generar colores de gradiente dinámicos para simular carátulas únicas
+            const hues = [250, 280, 320, 340, 190];
+            const randomHue1 = hues[Math.floor(Math.random() * hues.length)];
+            const randomHue2 = (randomHue1 + 60) % 360;
+            playerCover.style.background = `linear-gradient(135deg, hsl(${randomHue1}, 70%, 50%) 0%, hsl(${randomHue2}, 70%, 50%) 100%)`;
+
+            // Resetear progreso
+            document.getElementById('player-progress').style.width = "0%";
+            document.getElementById('player-current-time').innerText = "0:00";
+            
+            // Duraciones ficticias basadas en el largo de los textos
+            const totalSec = 150 + (track.song ? track.song.length * 4 : 40);
+            const minutes = Math.floor(totalSec / 60);
+            const seconds = totalSec % 60;
+            document.getElementById('player-total-time').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        // Simular reproducción activa con barra de progreso corriendo
+        function startFakePlayback() {
+            isPlaying = true;
+            const playButton = document.getElementById('play-button');
+            playButton.innerHTML = `<i data-lucide="pause" class="w-5 h-5 fill-current"></i>`;
+            lucide.createIcons();
+
+            clearInterval(progressInterval);
+            let elapsedSeconds = 0;
+            const totalTimeString = document.getElementById('player-total-time').innerText;
+            const [totMin, totSec] = totalTimeString.split(':').map(Number);
+            const totalSeconds = (totMin * 60) + totSec;
+
+            progressInterval = setInterval(() => {
+                if (!isPlaying) return;
+                
+                elapsedSeconds++;
+                if (elapsedSeconds > totalSeconds) {
+                    elapsedSeconds = 0;
+                    nextTrack(); // Salta a la siguiente canción recomendada de la playlist actual
+                }
+
+                const progressPercent = (elapsedSeconds / totalSeconds) * 100;
+                document.getElementById('player-progress').style.width = `${progressPercent}%`;
+
+                const curMin = Math.floor(elapsedSeconds / 60);
+                const curSec = elapsedSeconds % 60;
+                document.getElementById('player-current-time').innerText = `${curMin}:${curSec < 10 ? '0' : ''}${curSec}`;
+            }, 1000);
+        }
+
+        // Botón Play/Pause del Reproductor
+        function togglePlay() {
+            const playButton = document.getElementById('play-button');
+            if (isPlaying) {
+                isPlaying = false;
+                playButton.innerHTML = `<i data-lucide="play" class="w-5 h-5 fill-current"></i>`;
+                clearInterval(progressInterval);
+            } else {
+                isPlaying = true;
+                playButton.innerHTML = `<i data-lucide="pause" class="w-5 h-5 fill-current"></i>`;
+                startFakePlayback();
+            }
+            lucide.createIcons();
+        }
+
+        // Siguiente pista de la playlist actual recomendada
+        function nextTrack() {
+            if (currentPlaylist.length === 0) return;
+            currentTrackIndex = (currentTrackIndex + 1) % currentPlaylist.length;
+            updatePlayerUI(currentPlaylist[currentTrackIndex]);
+            startFakePlayback();
+        }
+
+        // Anterior pista de la playlist actual recomendada
+        function prevTrack() {
+            if (currentPlaylist.length === 0) return;
+            currentTrackIndex = (currentTrackIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+            updatePlayerUI(currentPlaylist[currentTrackIndex]);
+            startFakePlayback();
+        }
+
+        // Crear una alerta flotante temporal agradable
+        function showFloatingToast(message) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 right-5 glassmorphism border-purple-500/30 text-xs px-4 py-3 rounded-xl shadow-2xl transition duration-500 transform translate-y-10 opacity-0 z-50 flex items-center gap-2";
+            toast.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-purple-400"></i> <span>${message}</span>`;
+            document.body.appendChild(toast);
+            lucide.createIcons();
+
+            // Animación de entrada
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 100);
+
+            // Desvanecer y remover
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-5');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
